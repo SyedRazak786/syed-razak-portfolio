@@ -45,17 +45,22 @@ AI Automation, Software Engineering and Full Stack internship applications.
 
 Featured projects documented on the site:
 
-1. **Campus Assistant** — RAG-based college knowledge assistant (React, FastAPI, LangChain,
+1. **Career Compass** — AI-powered student career guidance platform with a profile-based AI
+   advisor chat, recommendations across 10 career paths, and personalized 6-month learning
+   roadmaps (React, Vite, Tailwind CSS, React Router, Framer Motion).
+   Code: https://github.com/SyedRazak786/career-compass ·
+   Live: https://career-compass-psi-sooty.vercel.app/
+2. **Campus Assistant** — RAG-based college knowledge assistant (React, FastAPI, LangChain,
    FAISS, Gemini API, Firebase Auth/Firestore, OCR for scanned PDFs).
    Code: https://github.com/SyedRazak786/campus-assistant ·
    Live: https://campus-assistant-p4pl.onrender.com/
-2. **Localized Food Rescue** — hackathon platform connecting restaurants, NGOs and volunteers
+3. **Localized Food Rescue** — hackathon platform connecting restaurants, NGOs and volunteers
    (Firebase Auth/Firestore). Live: https://localized-food-rescue.vercel.app
-3. **Smart Inventory Tracker** — full-stack inventory system (Java, Spring Boot, MySQL, REST APIs, React).
-4. **Nestlé Quantum DOM** — hybrid classical/quantum-inspired optimization for distributed order
+4. **Smart Inventory Tracker** — full-stack inventory system (Java, Spring Boot, MySQL, REST APIs, React).
+5. **Nestlé Quantum DOM** — hybrid classical/quantum-inspired optimization for distributed order
    management (Python, QUBO, linear programming, Streamlit). Built for the WISER Global
    Quantum + AI Program 2026; approaches are benchmarked without claiming quantum advantage.
-5. **Parking Lot Management System** — Java OOP console application (vehicle/slot management,
+6. **Parking Lot Management System** — Java OOP console application (vehicle/slot management,
    duration-based fee calculation, search and dashboard).
 
 Additional projects (Financial Decoder, EV Charger On Wheel, Chillies Cutting Robot,
@@ -97,9 +102,9 @@ python -m http.server 8000
 
 - **Resume:** replace `assets/Syed_Razak_Resume.pdf` with an updated PDF (keep the same filename,
   or update the two download links in `index.html`).
-- **Current AI Automation internship:** no verified organization/title was on file when this
-  redesign was built, so none is displayed. A ready-to-uncomment, clearly marked placeholder
-  card waits in the Experience section of `index.html` — fill it in once the details are verified.
+- **AI Automation Internship (FOSS Andhra Foundation):** listed at the top of the Experience
+  timeline in `index.html`. Its dates/work mode were not on file, so they are deliberately not
+  displayed — add a `<p class="timeline-date">…</p>` line to that card once confirmed.
 - **Contact form backend:** messages are written to the Firestore collection `messages`.
   ⚠️ Verified during the redesign: the project's current Firestore rules **reject writes**
   ("Missing or insufficient permissions"), so the form falls back to the pre-filled email

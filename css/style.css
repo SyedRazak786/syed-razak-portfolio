@@ -394,6 +394,15 @@ a {
     margin-bottom: 32px;
 }
 
+.hero-focus {
+    margin-top: -20px;
+    font-size: 0.99rem;
+}
+
+.hero-focus strong {
+    color: var(--text);
+}
+
 .hero-buttons {
     display: flex;
     flex-wrap: wrap;
