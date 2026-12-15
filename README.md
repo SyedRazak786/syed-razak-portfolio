@@ -16,7 +16,7 @@ AI Automation, Software Engineering and Full Stack internship applications.
 - Premium dark navy theme with cyan → violet gradient accents and a consistent design system
 - Fixed glass navigation with scroll-spy highlighting, a Resume button, and a mobile hamburger menu
 - Hero with professional introduction, working **Download Resume** button
-  (`assets/Syed_Razak_Resume.pdf`), and GitHub / LinkedIn / email links
+  (`assets/Syed_Razak_Professional_ATS_Resume.pdf`), and GitHub / LinkedIn / email links
 - Categorized skills cards (programming, AI & Generative AI, AI automation, backend, frontend,
   databases, tools, core concepts) — no fake proficiency percentages
 - Featured project cards with problem statements, key features, tech badges and verified
@@ -92,7 +92,7 @@ python -m http.server 8000
 │   ├── script.js               # Menu, scroll-spy, reveal, progress bar, contact form logic
 │   └── firebase.js             # Firebase web config + Firestore initialization
 ├── assets/
-│   ├── Syed_Razak_Resume.pdf   # Resume served by the Download Resume buttons
+│   ├── Syed_Razak_Professional_ATS_Resume.pdf   # Resume served by the Download Resume buttons
 │   ├── profile.jpg             # Portrait used in the hero
 │   └── favicon.svg
 └── images/                     # Optimized project visuals (JPEG)
@@ -100,7 +100,7 @@ python -m http.server 8000
 
 ## Editing Notes
 
-- **Resume:** replace `assets/Syed_Razak_Resume.pdf` with an updated PDF (keep the same filename,
+- **Resume:** replace `assets/Syed_Razak_Professional_ATS_Resume.pdf` with an updated PDF (keep the same filename,
   or update the two download links in `index.html`).
 - **AI Automation Internship (FOSS Andhra Foundation):** listed at the top of the Experience
   timeline in `index.html`. Its dates/work mode were not on file, so they are deliberately not
