@@ -47,7 +47,8 @@ Featured projects documented on the site:
 
 1. **Campus Assistant** — RAG-based college knowledge assistant (React, FastAPI, LangChain,
    FAISS, Gemini API, Firebase Auth/Firestore, OCR for scanned PDFs).
-   Code: https://github.com/SyedRazak786/campus-assistant
+   Code: https://github.com/SyedRazak786/campus-assistant ·
+   Live: https://campus-assistant-p4pl.onrender.com/
 2. **Localized Food Rescue** — hackathon platform connecting restaurants, NGOs and volunteers
    (Firebase Auth/Firestore). Live: https://localized-food-rescue.vercel.app
 3. **Smart Inventory Tracker** — full-stack inventory system (Java, Spring Boot, MySQL, REST APIs, React).
@@ -58,7 +59,8 @@ Featured projects documented on the site:
    duration-based fee calculation, search and dashboard).
 
 Additional projects (Financial Decoder, EV Charger On Wheel, Chillies Cutting Robot,
-Smart Cluster) are listed compactly based on the author's earlier portfolio and resume.
+Smart Cluster, Smart Crutch) are listed compactly based on the author's earlier
+portfolio and resume.
 
 ## Local Setup
 
