@@ -1,881 +1,267 @@
-import { db } from "./firebase.js";
+/* ============================================================
+   Syed Razak — Portfolio interactions
+   Nav, scroll-spy, reveal animations, progress bar, back-to-top,
+   and a validated contact form backed by the existing Firestore
+   "messages" collection, with an honest mailto fallback.
+   ============================================================ */
 
-import {
-    collection,
-    addDoc
-} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+(function () {
+    "use strict";
 
+    var EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    var CONTACT_EMAIL = "syedrazak773@gmail.com";
 
-// ======================================================
-// PROJECT DATA
-// ======================================================
-
-const projects = {
-
-    smart: {
-        image: "images/smart-cluster.png",
-        title: "Smart Cluster",
-        description:
-            "Smart Cluster is an innovative technology project designed to improve automation, monitoring and intelligent decision making using smart systems.",
-        tech: ["Arduino", "IoT", "Sensors"],
-        liveDemo: "#",
-        github: "#"
-    },
-
-
-    robot: {
-        image: "images/chillies-cutting-robot.jpg",
-        title: "Chillies Cutting Robot",
-        description:
-            "An automated robotic system developed to efficiently cut chillies and reduce manual effort in food processing.",
-        tech: ["Arduino", "Robotics", "Automation"],
-        liveDemo: "#",
-        github: "#"
-    },
-
-
-    food: {
-        image: "images/localized-food-rescue.png",
-        title: "Localized Food Rescue",
-        description:
-            "A food rescue platform connecting food donors, NGOs and volunteers to reduce food waste and help people in need.",
-        tech: ["HTML", "CSS", "JavaScript", "Firebase"],
-        liveDemo: "https://localized-food-rescue.vercel.app",
-        github: "https://github.com/SyedRazak786/localized-food-rescue"
-    },
-
-
-    finance: {
-        image: "images/financial-decoder.png",
-        title: "Financial Decoder",
-        description:
-            "An AI-powered financial analysis platform that helps users understand market trends and portfolio performance.",
-        tech: ["HTML", "CSS", "JavaScript", "AI"],
-        liveDemo: "#",
-        github: "#"
-    },
-
-
-    ev: {
-        image: "images/ev-charger-on-wheel.png",
-        title: "EV Charger On Wheel",
-        description:
-            "An innovative mobile EV charging station providing emergency charging support for electric vehicles.",
-        tech: ["EV", "Innovation", "Hackathon"],
-        liveDemo: "#",
-        github: "#"
-    },
-
-
-    parking: {
-        image: "images/parking-lot.png",
-        title: "Parking Lot Management System",
-        description:
-            "A Java-based parking management system designed to manage vehicles, parking slots, parking fees, vehicle search, parking history and parking operations efficiently.",
-        tech: ["Java", "OOP", "MySQL", "Spring Boot"],
-        liveDemo: "#",
-        github: "https://github.com/SyedRazak786/ParkingLotManagement"
-    },
-
-
-    nestle: {
-        image: "images/nestle-quantum.png",
-        title: "Quantum Distribution Optimizer",
-        description:
-            "A quantum-inspired optimization project developed for Nestlé's Distributed Order Management challenge. The system optimizes customer order allocation across distribution centers by considering inventory, shipping cost, capacity, dock availability, throughput and fulfillment requirements.",
-        tech: [
-            "Python",
-            "Quantum Computing",
-            "Optimization",
-            "Pandas",
-            "Streamlit"
-        ],
-        liveDemo: "#",
-        github: "https://github.com/SyedRazak786/Nestle-Quantum-DOM"
+    /* ---------- Footer year ---------- */
+    var yearEl = document.getElementById("year");
+    if (yearEl) {
+        yearEl.textContent = String(new Date().getFullYear());
     }
 
-};
+    /* ---------- Mobile menu ---------- */
+    var menuBtn = document.getElementById("menu-btn");
+    var navLinks = document.getElementById("nav-links");
 
-
-// ======================================================
-// SHOW PROJECT
-// ======================================================
-
-function showProject(projectName) {
-
-    const image = document.getElementById("project-image");
-    const title = document.getElementById("project-title");
-    const description = document.getElementById("project-description");
-    const tech = document.getElementById("project-tech");
-
-    const liveDemo = document.getElementById("live-demo");
-    const githubLink = document.getElementById("github-link");
-
-
-    // Check required elements
-    if (
-        !image ||
-        !title ||
-        !description ||
-        !tech
-    ) {
-        console.error("Project elements not found.");
-        return;
-    }
-
-
-    // Get project
-    const projectData = projects[projectName];
-
-
-    if (!projectData) {
-
-        console.error(
-            "Project not found:",
-            projectName
-        );
-
-        return;
-    }
-
-
-    // ==================================================
-    // UPDATE PROJECT IMAGE
-    // ==================================================
-
-    image.src = projectData.image;
-
-    image.alt = projectData.title;
-
-
-    // ==================================================
-    // UPDATE TITLE
-    // ==================================================
-
-    title.textContent = projectData.title;
-
-
-    // ==================================================
-    // UPDATE DESCRIPTION
-    // ==================================================
-
-    description.textContent =
-        projectData.description;
-
-
-    // ==================================================
-    // UPDATE TECHNOLOGIES
-    // ==================================================
-
-    tech.innerHTML = "";
-
-
-    projectData.tech.forEach((technology) => {
-
-        const span = document.createElement("span");
-
-        span.textContent = technology;
-
-        tech.appendChild(span);
-
-    });
-
-
-    // ==================================================
-    // UPDATE LIVE DEMO BUTTON
-    // ==================================================
-
-    if (liveDemo) {
-
-        liveDemo.href =
-            projectData.liveDemo || "#";
-
-
-        if (projectData.liveDemo === "#") {
-
-            liveDemo.style.display = "none";
-
-        } else {
-
-            liveDemo.style.display = "inline-block";
-
+    function closeMenu() {
+        if (!navLinks || !menuBtn) return;
+        navLinks.classList.remove("open");
+        menuBtn.setAttribute("aria-expanded", "false");
+        menuBtn.setAttribute("aria-label", "Open navigation menu");
+        var icon = menuBtn.querySelector("i");
+        if (icon) {
+            icon.classList.remove("fa-xmark");
+            icon.classList.add("fa-bars");
         }
-
     }
 
-
-    // ==================================================
-    // UPDATE GITHUB BUTTON
-    // ==================================================
-
-    if (githubLink) {
-
-        githubLink.href =
-            projectData.github || "#";
-
-
-        if (projectData.github === "#") {
-
-            githubLink.style.display = "none";
-
-        } else {
-
-            githubLink.style.display = "inline-block";
-
-        }
-
-    }
-
-
-    // ==================================================
-    // ACTIVE PROJECT
-    // ==================================================
-
-    const projectItems =
-        document.querySelectorAll(".project-item");
-
-
-    projectItems.forEach((item) => {
-
-        item.classList.remove("active");
-
-    });
-
-
-    // Find clicked project
-    projectItems.forEach((item) => {
-
-        const onclickValue =
-            item.getAttribute("onclick");
-
-
-        if (
-            onclickValue &&
-            onclickValue.includes(
-                `'${projectName}'`
-            )
-        ) {
-
-            item.classList.add("active");
-
-        }
-
-    });
-
-}
-
-
-// ======================================================
-// MAKE FUNCTION AVAILABLE TO HTML
-// ======================================================
-
-window.showProject = showProject;
-
-
-// ======================================================
-// DOM LOADED
-// ======================================================
-
-document.addEventListener(
-    "DOMContentLoaded",
-    () => {
-
-
-        // ==================================================
-        // TYPING ANIMATION
-        // ==================================================
-
-        const typingElement =
-            document.getElementById("typing");
-
-
-        if (typingElement) {
-
-            const words = [
-
-                "Frontend Developer",
-                "Python Developer",
-                "Java Developer",
-                "Quantum Computing Enthusiast",
-                "Problem Solver",
-                "Web Designer"
-
-            ];
-
-
-            let wordIndex = 0;
-
-            let charIndex = 0;
-
-            let isDeleting = false;
-
-
-            function typeEffect() {
-
-                const currentWord =
-                    words[wordIndex];
-
-
-                // Deleting
-                if (isDeleting) {
-
-                    typingElement.textContent =
-                        currentWord.substring(
-                            0,
-                            charIndex - 1
-                        );
-
-                    charIndex--;
-
-                }
-
-
-                // Typing
-                else {
-
-                    typingElement.textContent =
-                        currentWord.substring(
-                            0,
-                            charIndex + 1
-                        );
-
-                    charIndex++;
-
-                }
-
-
-                let speed =
-                    isDeleting
-                        ? 60
-                        : 120;
-
-
-                // Word completed
-                if (
-                    !isDeleting &&
-                    charIndex ===
-                        currentWord.length
-                ) {
-
-                    speed = 1500;
-
-                    isDeleting = true;
-
-                }
-
-
-                // Word deleted
-                else if (
-                    isDeleting &&
-                    charIndex === 0
-                ) {
-
-                    isDeleting = false;
-
-                    wordIndex =
-                        (wordIndex + 1) %
-                        words.length;
-
-                    speed = 500;
-
-                }
-
-
-                setTimeout(
-                    typeEffect,
-                    speed
-                );
-
+    if (menuBtn && navLinks) {
+        menuBtn.addEventListener("click", function () {
+            var isOpen = navLinks.classList.toggle("open");
+            menuBtn.setAttribute("aria-expanded", String(isOpen));
+            menuBtn.setAttribute("aria-label", isOpen ? "Close navigation menu" : "Open navigation menu");
+            var icon = menuBtn.querySelector("i");
+            if (icon) {
+                icon.classList.toggle("fa-bars", !isOpen);
+                icon.classList.toggle("fa-xmark", isOpen);
             }
+        });
 
+        navLinks.querySelectorAll("a").forEach(function (link) {
+            link.addEventListener("click", closeMenu);
+        });
 
-            typeEffect();
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") closeMenu();
+        });
 
-        }
+        document.addEventListener("click", function (event) {
+            if (navLinks.classList.contains("open") &&
+                !navLinks.contains(event.target) &&
+                !menuBtn.contains(event.target)) {
+                closeMenu();
+            }
+        });
+    }
 
-
-        // ==================================================
-        // MOBILE MENU
-        // ==================================================
-
-        const menuBtn =
-            document.querySelector(
-                ".menu-btn"
-            );
-
-
-        const mobileNav =
-            document.querySelector(
-                ".nav-links"
-            );
-
-
-        if (
-            menuBtn &&
-            mobileNav
-        ) {
-
-            menuBtn.addEventListener(
-                "click",
-                () => {
-
-                    mobileNav.classList.toggle(
-                        "active"
-                    );
-
+    /* ---------- Scroll reveal (JS-gated so content shows without JS) ---------- */
+    var revealEls = document.querySelectorAll("[data-reveal]");
+    if ("IntersectionObserver" in window && revealEls.length) {
+        revealEls.forEach(function (el) { el.classList.add("reveal-init"); });
+        var revealObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("show");
+                    revealObserver.unobserve(entry.target);
                 }
-            );
-
-
-            // Close mobile menu
-            // after clicking a navigation link
-
-            const navItems =
-                mobileNav.querySelectorAll(
-                    "a"
-                );
-
-
-            navItems.forEach((link) => {
-
-                link.addEventListener(
-                    "click",
-                    () => {
-
-                        mobileNav.classList.remove(
-                            "active"
-                        );
-
-                    }
-                );
-
             });
-
-        }
-
-
-        // ==================================================
-        // SEND MESSAGE BUTTON
-        // ==================================================
-
-        const sendBtn =
-            document.getElementById(
-                "sendBtn"
-            );
-
-
-        if (sendBtn) {
-
-            sendBtn.addEventListener(
-                "click",
-                sendMessage
-            );
-
-        }
-
-
-        // ==================================================
-        // LOAD DEFAULT PROJECT
-        // ==================================================
-
-        showProject("smart");
-
+        }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+        revealEls.forEach(function (el) { revealObserver.observe(el); });
     }
-);
 
-
-// ======================================================
-// SCROLL REVEAL
-// ======================================================
-
-const hiddenElements =
-    document.querySelectorAll(
-        ".hidden"
-    );
-
-
-if (
-    "IntersectionObserver" in window
-) {
-
-    const observer =
-        new IntersectionObserver(
-            (entries) => {
-
-                entries.forEach(
-                    (entry) => {
-
-                        if (
-                            entry.isIntersecting
-                        ) {
-
-                            entry.target.classList.add(
-                                "show"
-                            );
-
-                        }
-
-                    }
-                );
-
-            },
-            {
-                threshold: 0.1
-            }
-        );
-
-
-    hiddenElements.forEach(
-        (element) => {
-
-            observer.observe(
-                element
-            );
-
-        }
-    );
-
-}
-
-
-// ======================================================
-// ACTIVE NAVIGATION
-// ======================================================
-
-const sections =
-    document.querySelectorAll(
-        "section"
-    );
-
-
-const navLinks =
-    document.querySelectorAll(
-        ".nav-links a"
-    );
-
-
-window.addEventListener(
-    "scroll",
-    () => {
-
-        let current = "";
-
-
-        sections.forEach(
-            (section) => {
-
-                const sectionTop =
-                    section.offsetTop - 150;
-
-
-                if (
-                    window.scrollY >=
-                    sectionTop
-                ) {
-
-                    current =
-                        section.getAttribute(
-                            "id"
-                        );
-
+    /* ---------- Active navigation highlighting ---------- */
+    var sections = document.querySelectorAll("main section[id]");
+    var navAnchors = document.querySelectorAll(".nav-links a[href^='#']");
+    if ("IntersectionObserver" in window && sections.length && navAnchors.length) {
+        var spy = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    var id = "#" + entry.target.id;
+                    navAnchors.forEach(function (a) {
+                        a.classList.toggle("active", a.getAttribute("href") === id);
+                    });
                 }
-
-            }
-        );
-
-
-        navLinks.forEach(
-            (link) => {
-
-                link.classList.remove(
-                    "active"
-                );
-
-
-                if (
-                    link.getAttribute(
-                        "href"
-                    ) ===
-                    "#" + current
-                ) {
-
-                    link.classList.add(
-                        "active"
-                    );
-
-                }
-
-            }
-        );
-
+            });
+        }, { rootMargin: "-40% 0px -55% 0px" });
+        sections.forEach(function (section) { spy.observe(section); });
     }
-);
 
+    /* ---------- Progress bar, navbar shadow, back-to-top ---------- */
+    var progressBar = document.getElementById("progress-bar");
+    var navbar = document.getElementById("navbar");
+    var backToTop = document.getElementById("back-to-top");
+    var ticking = false;
 
-// ======================================================
-// PROGRESS BAR
-// ======================================================
+    function onScroll() {
+        var scrollTop = window.scrollY || document.documentElement.scrollTop;
+        var scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
 
-window.addEventListener(
-    "scroll",
-    () => {
+        if (progressBar) {
+            progressBar.style.width = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 + "%" : "0%";
+        }
+        if (navbar) {
+            navbar.classList.toggle("scrolled", scrollTop > 10);
+        }
+        if (backToTop) {
+            backToTop.classList.toggle("visible", scrollTop > 600);
+        }
+        ticking = false;
+    }
 
-        const progressBar =
-            document.getElementById(
-                "progress-bar"
-            );
+    window.addEventListener("scroll", function () {
+        if (!ticking) {
+            window.requestAnimationFrame(onScroll);
+            ticking = true;
+        }
+    }, { passive: true });
+    onScroll();
 
+    if (backToTop) {
+        backToTop.addEventListener("click", function () {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    }
 
-        if (!progressBar) {
+    /* ---------- Contact form ---------- */
+    var form = document.getElementById("contact-form");
+    if (!form) return;
+
+    var fields = {
+        name: document.getElementById("name"),
+        email: document.getElementById("email"),
+        subject: document.getElementById("subject"),
+        message: document.getElementById("messageText")
+    };
+    var sendBtn = document.getElementById("sendBtn");
+    var status = document.getElementById("form-status");
+
+    function setError(key, message) {
+        var input = fields[key];
+        if (!input) return;
+        var wrapper = input.closest(".form-field");
+        var errorEl = document.getElementById("error-" + (key === "message" ? "message" : key));
+        if (wrapper) wrapper.classList.toggle("has-error", Boolean(message));
+        if (errorEl) errorEl.textContent = message || "";
+        if (message) input.setAttribute("aria-invalid", "true");
+        else input.removeAttribute("aria-invalid");
+    }
+
+    function validateField(key) {
+        var value = (fields[key].value || "").trim();
+        if (!value) {
+            setError(key, key === "message" ? "Please enter your message." : "This field is required.");
+            return false;
+        }
+        if (key === "email" && !EMAIL_PATTERN.test(value)) {
+            setError(key, "Please enter a valid email address.");
+            return false;
+        }
+        if (key === "name" && value.length < 2) {
+            setError(key, "Please enter your name.");
+            return false;
+        }
+        if (key === "message" && value.length < 10) {
+            setError(key, "Please write a little more (at least 10 characters).");
+            return false;
+        }
+        setError(key, "");
+        return true;
+    }
+
+    Object.keys(fields).forEach(function (key) {
+        fields[key].addEventListener("blur", function () { validateField(key); });
+        fields[key].addEventListener("input", function () {
+            if (fields[key].closest(".form-field").classList.contains("has-error")) {
+                validateField(key);
+            }
+        });
+    });
+
+    function setStatus(type, html) {
+        if (!status) return;
+        status.className = "form-status " + type;
+        status.innerHTML = html;
+    }
+
+    function mailtoLink(name, email, subject, message) {
+        var body = "Hi Syed,\n\n" + message + "\n\n— " + name + " (" + email + ")";
+        return "mailto:" + CONTACT_EMAIL +
+            "?subject=" + encodeURIComponent(subject) +
+            "&body=" + encodeURIComponent(body);
+    }
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        var valid = ["name", "email", "subject", "message"].map(validateField).every(Boolean);
+        if (!valid) {
+            setStatus("error", "Please fix the highlighted fields and try again.");
+            var firstInvalid = form.querySelector(".has-error input, .has-error textarea");
+            if (firstInvalid) firstInvalid.focus();
             return;
         }
 
-
-        const scrollTop =
-            document.documentElement
-                .scrollTop;
-
-
-        const scrollHeight =
-            document.documentElement
-                .scrollHeight -
-            document.documentElement
-                .clientHeight;
-
-
-        if (scrollHeight <= 0) {
-
-            progressBar.style.width =
-                "0%";
-
-            return;
-
-        }
-
-
-        const progress =
-            (scrollTop /
-                scrollHeight) *
-            100;
-
-
-        progressBar.style.width =
-            progress + "%";
-
-    }
-);
-
-
-// ======================================================
-// CURSOR GLOW
-// ======================================================
-
-const cursor =
-    document.querySelector(
-        ".cursor-glow"
-    );
-
-
-if (cursor) {
-
-    document.addEventListener(
-        "mousemove",
-        (event) => {
-
-            cursor.style.left =
-                event.clientX + "px";
-
-            cursor.style.top =
-                event.clientY + "px";
-
-        }
-    );
-
-}
-
-
-// ======================================================
-// FIREBASE MESSAGE
-// ======================================================
-
-async function sendMessage() {
-
-    const nameInput =
-        document.getElementById(
-            "name"
-        );
-
-
-    const emailInput =
-        document.getElementById(
-            "email"
-        );
-
-
-    const messageInput =
-        document.getElementById(
-            "messageText"
-        );
-
-
-    if (
-        !nameInput ||
-        !emailInput ||
-        !messageInput
-    ) {
-
-        console.error(
-            "Message form elements not found."
-        );
-
-        return;
-
-    }
-
-
-    const name =
-        nameInput.value.trim();
-
-
-    const email =
-        emailInput.value.trim();
-
-
-    const message =
-        messageInput.value.trim();
-
-
-    // ==================================================
-    // VALIDATION
-    // ==================================================
-
-    if (
-        !name ||
-        !email ||
-        !message
-    ) {
-
-        alert(
-            "Please fill all fields."
-        );
-
-        return;
-
-    }
-
-
-    // Simple email validation
-    const emailPattern =
-        /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-
-    if (
-        !emailPattern.test(email)
-    ) {
-
-        alert(
-            "Please enter a valid email address."
-        );
-
-        return;
-
-    }
-
-
-    // ==================================================
-    // DISABLE BUTTON
-    // ==================================================
-
-    const sendBtn =
-        document.getElementById(
-            "sendBtn"
-        );
-
-
-    if (sendBtn) {
-
-        sendBtn.disabled = true;
-
-        sendBtn.textContent =
-            "Sending...";
-
-    }
-
-
-    try {
-
-        // ==================================================
-        // SAVE TO FIRESTORE
-        // ==================================================
-
-        await addDoc(
-            collection(
-                db,
-                "messages"
-            ),
-            {
-
-                name: name,
-
-                email: email,
-
-                message: message,
-
-                createdAt:
-                    new Date()
-
-            }
-        );
-
-
-        // ==================================================
-        // SUCCESS
-        // ==================================================
-
-        alert(
-            "Message sent successfully!"
-        );
-
-
-        nameInput.value = "";
-
-        emailInput.value = "";
-
-        messageInput.value = "";
-
-
-    }
-
-    catch (error) {
-
-        console.error(
-            "Firestore Error:",
-            error
-        );
-
-
-        alert(
-            "Failed to send message.\n\n" +
-            error.message
-        );
-
-    }
-
-    finally {
-
-        // ==================================================
-        // ENABLE BUTTON
-        // ==================================================
+        var name = fields.name.value.trim();
+        var email = fields.email.value.trim();
+        var subject = fields.subject.value.trim();
+        var message = fields.message.value.trim();
 
         if (sendBtn) {
-
-            sendBtn.disabled = false;
-
-            sendBtn.textContent =
-                "Send Message";
-
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Sending…';
         }
 
-    }
+        try {
+            /* Firebase is loaded lazily so the rest of the page keeps working
+               (nav, animations, etc.) even if the CDN or config is unavailable. */
+            var firebaseModule = await import("./firebase.js");
+            var firestoreModule = await import(
+                "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js"
+            );
+            await firestoreModule.addDoc(
+                firestoreModule.collection(firebaseModule.db, "messages"),
+                {
+                    name: name,
+                    email: email,
+                    subject: subject,
+                    message: message,
+                    source: "portfolio-website",
+                    createdAt: new Date()
+                }
+            );
 
-}
+            /* Success is only shown when Firestore actually accepted the write. */
+            setStatus("success", "Thank you, " + escapeHtml(name) + " — your message has been sent. I'll get back to you soon.");
+            form.reset();
+        } catch (error) {
+            /* No fake success: offer a pre-filled email in the visitor's mail app. */
+            console.error("Message send failed:", error);
+            var link = mailtoLink(name, email, subject, message);
+            setStatus(
+                "error",
+                "Sorry, the message couldn't be sent from this page just now. " +
+                "Please send it through your email app instead: " +
+                '<a href="' + link + '">open a pre-filled email to ' + CONTACT_EMAIL + "</a>."
+            );
+        } finally {
+            if (sendBtn) {
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '<i class="fas fa-paper-plane" aria-hidden="true"></i> Send Message';
+            }
+        }
+    });
+
+    function escapeHtml(text) {
+        var div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+    }
+})();
